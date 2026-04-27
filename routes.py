@@ -175,6 +175,24 @@ def upload_file():
     return redirect(url_for('main.files'))
 
 
+@main.route('/files/<int:file_id>/delete', methods=['POST'])
+@login_required
+def delete_file(file_id):
+    enc_file = EncryptedFile.query.get_or_404(file_id)
+    if current_user.role != 'security_admin' and enc_file.uploader_id != current_user.id:
+        log_action('PERMISSION_DENIED', f'尝试删除文件: {enc_file.filename}', result='DENIED')
+        flash('无权删除该文件', 'danger')
+        return redirect(url_for('main.files'))
+    filename = enc_file.filename
+    if os.path.exists(enc_file.stored_path):
+        os.remove(enc_file.stored_path)
+    db.session.delete(enc_file)
+    db.session.commit()
+    log_action('DELETE_FILE', f'删除文件: {filename}')
+    flash(f'文件 {filename} 已删除', 'success')
+    return redirect(url_for('main.files'))
+
+
 @main.route('/files/<int:file_id>/compare')
 @login_required
 @role_required('security_admin')

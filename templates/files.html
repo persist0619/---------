@@ -47,6 +47,12 @@
           🔬 密文/解密对比
         </a>
         {% endif %}
+        {% if current_user.role == 'security_admin' or f.uploader_id == current_user.id %}
+        <form method="POST" action="{{ url_for('main.delete_file', file_id=f.id) }}" class="d-inline"
+              onsubmit="return confirm('确认删除文件「{{ f.filename }}」？此操作不可撤销。')">
+          <button type="submit" class="btn btn-sm btn-outline-danger">🗑️ 删除</button>
+        </form>
+        {% endif %}
       </td>
     </tr>
     {% endfor %}

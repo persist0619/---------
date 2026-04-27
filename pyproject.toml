@@ -1,0 +1,16 @@
+[project]
+name = "privacy-demo"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "flask>=2.3",
+    "flask-sqlalchemy>=3.0",
+    "flask-login>=0.6",
+    "pycryptodome>=3.18",
+    "bcrypt>=4.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=7.0",
+]
