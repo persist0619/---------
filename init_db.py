@@ -157,7 +157,7 @@ def main():
         enc_file = EncryptedFile(
             filename='演示报告.txt',
             stored_path=enc_path,
-            file_size=len(ciphertext),
+            file_size=len(content_bytes),
             uploader_id=admin_user.id,
             dek_id=kms_key.id,
         )

@@ -198,3 +198,11 @@ def test_config_blocked_for_admin(client):
     login(client, 'admin', 'demo123')
     resp = client.get('/config', follow_redirects=False)
     assert resp.status_code == 302
+
+
+def test_config_accessible_for_security_admin(client):
+    """sec_admin can access /config (200)."""
+    logout(client)
+    login(client, 'sec_admin', 'demo123')
+    resp = client.get('/config', follow_redirects=False)
+    assert resp.status_code == 200
