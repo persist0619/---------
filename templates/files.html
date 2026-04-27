@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}文件管理 — 加密存储演示{% endblock %}
+{% block content %}
+<h2>📁 文件管理 <small class="text-muted fs-6">AES-256 加密存储演示</small></h2>
+
+<div class="alert alert-info small mt-2">
+  <strong>演示说明：</strong>文件上传后立即在内存中加密，磁盘上只存密文（.enc 文件）。
+  安全管理员可点击「密文/解密对比」直观查看加密效果。
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h5>上传文件（将自动加密存储）</h5>
+    <form method="POST" action="{{ url_for('main.upload_file') }}" enctype="multipart/form-data" class="d-flex gap-2 align-items-end">
+      <input type="file" name="file" class="form-control" required style="max-width:300px">
+      <button type="submit" class="btn btn-primary">🔒 加密上传</button>
+    </form>
+    <small class="text-muted">建议上传 .txt 文本文件以获得最佳演示效果</small>
+  </div>
+</div>
+
+<table class="table table-bordered align-middle">
+  <thead class="table-dark">
+    <tr>
+      <th>文件名</th>
+      <th>上传者</th>
+      <th>原始大小</th>
+      <th>上传时间</th>
+      <th>磁盘存储</th>
+      <th>操作</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for f in files %}
+    <tr>
+      <td>{{ f.filename }}</td>
+      <td>{{ f.uploader.username }}</td>
+      <td>{{ f.file_size }} B</td>
+      <td>{{ f.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td><span class="badge bg-secondary">{{ f.stored_path.split('/')[-1] }}</span></td>
+      <td class="d-flex gap-1 flex-wrap">
+        <a href="{{ url_for('main.file_download', file_id=f.id) }}" class="btn btn-sm btn-outline-primary">
+          ⬇️ 下载解密
+        </a>
+        {% if current_user.role == 'security_admin' %}
+        <a href="{{ url_for('main.file_compare', file_id=f.id) }}" class="btn btn-sm btn-danger">
+          🔬 密文/解密对比
+        </a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block title %}演示剧本{% endblock %}
+{% block content %}
+<h2>📋 演示剧本 <small class="text-muted fs-6">论文答辩引导流程</small></h2>
+
+<div class="row mb-4">
+  <div class="col">
+    <div class="card bg-dark text-white">
+      <div class="card-body d-flex gap-4 flex-wrap">
+        <div>DDM：<span class="badge {% if naked_mode %}bg-danger{% elif ddm_enabled %}bg-success{% else %}bg-warning text-dark{% endif %}">
+          {% if naked_mode %}裸奔{% elif ddm_enabled %}已开启{% else %}已关闭{% endif %}
+        </span></div>
+        <div>加密文件：<span class="badge bg-info text-dark">{{ file_count }} 个</span></div>
+        <div>审计记录：<span class="badge bg-info text-dark">{{ audit_count }} 条</span></div>
+        <div>活跃密钥：<span class="badge bg-info text-dark">{{ key_count }} 个</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex gap-2 mb-4">
+  <form method="POST" action="{{ url_for('main.demo_naked') }}">
+    <button class="btn btn-danger">⚠️ 切换到裸奔模式</button>
+  </form>
+  <form method="POST" action="{{ url_for('main.demo_reset') }}">
+    <button class="btn btn-success">🛡️ 恢复安全保护</button>
+  </form>
+</div>
+
+<div class="accordion" id="demoAccordion">
+
+  <div class="accordion-item border-danger">
+    <h2 class="accordion-header">
+      <button class="accordion-button bg-danger text-white" type="button" data-bs-toggle="collapse" data-bs-target="#step1">
+        步骤 1：裸奔模式 — 展示无保护的风险
+      </button>
+    </h2>
+    <div id="step1" class="accordion-collapse collapse show">
+      <div class="accordion-body">
+        <ol>
+          <li>点击上方「切换到裸奔模式」按钮</li>
+          <li>前往 <a href="{{ url_for('main.users') }}" target="_blank">用户信息页</a>（建议在新标签打开）</li>
+          <li>可以看到所有用户的手机号、身份证号完整明文</li>
+          <li><strong>讲解要点：</strong>"这就是数据库泄露或内部人员越权时的场景——任何人都能看到敏感数据"</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="accordion-item border-success">
+    <h2 class="accordion-header">
+      <button class="accordion-button collapsed bg-success text-white" type="button" data-bs-toggle="collapse" data-bs-target="#step2">
+        步骤 2：开启 DDM — 展示动态脱敏效果
+      </button>
+    </h2>
+    <div id="step2" class="accordion-collapse collapse">
+      <div class="accordion-body">
+        <ol>
+          <li>点击「恢复安全保护」按钮（开启 DDM，关闭裸奔）</li>
+          <li>刷新 <a href="{{ url_for('main.users') }}" target="_blank">用户信息页</a></li>
+          <li>普通管理员视角：手机号变为 138****5678，身份证变为 1101**********01</li>
+          <li>安全管理员视角：仍可看到明文（权限差异演示）</li>
+          <li><strong>讲解要点：</strong>"相同数据库，不同角色看到不同数据——DDM 实现了数据可用不可见"</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="accordion-item border-primary">
+    <h2 class="accordion-header">
+      <button class="accordion-button collapsed bg-primary text-white" type="button" data-bs-toggle="collapse" data-bs-target="#step3">
+        步骤 3：文件加密 — 展示 AES-256 存储加密
+      </button>
+    </h2>
+    <div id="step3" class="accordion-collapse collapse">
+      <div class="accordion-body">
+        <ol>
+          <li>前往 <a href="{{ url_for('main.files') }}" target="_blank">文件管理页</a></li>
+          <li>上传一个 .txt 文本文件</li>
+          <li>点击「密文/解密对比」按钮</li>
+          <li>左侧：磁盘上的乱码密文；右侧：解密后的正常内容</li>
+          <li><strong>讲解要点：</strong>"即使云厂商直接导出磁盘，拿到的也是乱码——防拖库攻击"</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="accordion-item border-warning">
+    <h2 class="accordion-header">
+      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#step4">
+        步骤 4：审计追踪 — 展示操作记录
+      </button>
+    </h2>
+    <div id="step4" class="accordion-collapse collapse">
+      <div class="accordion-body">
+        <ol>
+          <li>前往 <a href="{{ url_for('main.audit') }}" target="_blank">审计日志页</a></li>
+          <li>展示刚才所有操作的完整记录（登录、查看、上传、配置变更）</li>
+          <li>筛选 result=DENIED，展示权限拦截记录</li>
+          <li>筛选 action=VIEW_PLAINTEXT，展示明文访问高亮（黄色行）</li>
+          <li><strong>讲解要点：</strong>"谁、在什么时候、看了什么、结果如何——完整审计追踪"</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="accordion-item border-dark">
+    <h2 class="accordion-header">
+      <button class="accordion-button collapsed bg-dark text-white" type="button" data-bs-toggle="collapse" data-bs-target="#step5">
+        步骤 5：密钥管理 — 展示 KMS 与密钥轮转
+      </button>
+    </h2>
+    <div id="step5" class="accordion-collapse collapse">
+      <div class="accordion-body">
+        <ol>
+          <li>前往 <a href="{{ url_for('main.security') }}" target="_blank">安全中心</a></li>
+          <li>展示 CMK 状态：活跃、存于内存、不落盘</li>
+          <li>展示 DEK 列表：每个文件有独立的加密密钥</li>
+          <li>点击「全量密钥轮转」，观察 DEK 状态变为 rotated，新 DEK 生成</li>
+          <li>演示 BYOK：输入自定义 64 位十六进制密钥导入</li>
+          <li><strong>讲解要点：</strong>"两层密钥体系——CMK 不落盘，DEK 加密存储。即使拿走数据库，没有内存中的 CMK 也无法解密"</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

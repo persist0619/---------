@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}登录 — 隐私保护演示平台{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow">
+      <div class="card-header bg-dark text-white text-center fw-bold">
+        🔐 登录演示系统
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">用户名</label>
+            <input type="text" name="username" class="form-control" required autofocus>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">密码</label>
+            <input type="password" name="password" class="form-control" required>
+          </div>
+          <button type="submit" class="btn btn-dark w-100">登录</button>
+        </form>
+      </div>
+      <div class="card-footer text-muted small">
+        <strong>演示账号（密码均为 demo123）：</strong><br>
+        normal_user_01~08（普通用户）｜admin（普通管理员）｜sec_admin（安全管理员）
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

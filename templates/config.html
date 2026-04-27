@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}系统配置{% endblock %}
+{% block content %}
+<h2>⚙️ 系统配置 <small class="text-muted fs-6">演示开关控制</small></h2>
+
+<div class="card">
+  <div class="card-body">
+    <form method="POST">
+      <h5 class="mb-3">隐私保护开关</h5>
+      <div class="mb-3 form-check form-switch">
+        <input class="form-check-input" type="checkbox" name="ddm_enabled" id="ddm_switch"
+               {% if ddm_enabled %}checked{% endif %}>
+        <label class="form-check-label fw-bold" for="ddm_switch">
+          动态脱敏 (DDM)
+          <span class="badge {% if ddm_enabled %}bg-success{% else %}bg-warning text-dark{% endif %} ms-2">
+            {% if ddm_enabled %}已开启{% else %}已关闭{% endif %}
+          </span>
+        </label>
+        <div class="text-muted small">关闭后，所有用户均可看到敏感数据明文（演示风险）</div>
+      </div>
+
+      <div class="mb-4 form-check form-switch">
+        <input class="form-check-input" type="checkbox" name="naked_mode" id="naked_switch"
+               {% if naked_mode %}checked{% endif %}>
+        <label class="form-check-label fw-bold text-danger" for="naked_switch">
+          裸奔模式（关闭所有保护）
+          <span class="badge {% if naked_mode %}bg-danger{% else %}bg-secondary{% endif %} ms-2">
+            {% if naked_mode %}已开启{% else %}已关闭{% endif %}
+          </span>
+        </label>
+        <div class="text-muted small">开启后，无论 DDM 开关状态，所有角色看到明文。顶部显示红色警告横幅。</div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">保存配置</button>
+    </form>
+  </div>
+</div>
+
+<div class="card mt-4 border-info">
+  <div class="card-body">
+    <h6>📖 演示剧本快速跳转</h6>
+    <p class="small">在答辩中，依次执行以下操作来展示保护效果对比：</p>
+    <ol class="small">
+      <li>开启裸奔模式 → 前往用户信息页，展示明文泄露风险</li>
+      <li>关闭裸奔模式，开启 DDM → 同一页面，数据变脱敏</li>
+      <li>前往文件管理，演示密文/解密对比</li>
+      <li>前往审计日志，展示所有操作记录</li>
+    </ol>
+    <a href="{{ url_for('main.demo_script') }}" class="btn btn-sm btn-warning">打开演示剧本向导</a>
+  </div>
+</div>
+{% endblock %}

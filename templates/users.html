@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}用户信息 — DDM 演示{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>👤 用户信息展示 <small class="text-muted fs-6">动态脱敏 (DDM) 演示</small></h2>
+  <div>
+    {% if effective_ddm %}
+      <span class="badge bg-success fs-6">🛡️ DDM 已开启：数据脱敏中</span>
+    {% elif naked_mode %}
+      <span class="badge bg-danger fs-6">⚠️ 裸奔模式：明文暴露</span>
+    {% else %}
+      <span class="badge bg-warning text-dark fs-6">⚠️ DDM 已关闭：明文显示</span>
+    {% endif %}
+  </div>
+</div>
+
+<div class="alert alert-info small mb-3">
+  <strong>演示说明：</strong>
+  同一张表，<strong>安全管理员</strong>看到完整明文，<strong>普通管理员</strong>看到脱敏数据，<strong>普通用户</strong>只能看到自己的脱敏数据。
+  当前角色：<strong>{{ current_user.role }}</strong>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-bordered table-hover align-middle">
+    <thead class="table-dark">
+      <tr>
+        <th>用户名</th>
+        <th>姓名</th>
+        <th>手机号</th>
+        <th>身份证号</th>
+        <th>邮箱</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in profiles %}
+      <tr>
+        <td>{{ p.username }}
+          {% if p.user_role == 'security_admin' %}
+            <span class="badge bg-danger">安全管理员</span>
+          {% elif p.user_role == 'admin' %}
+            <span class="badge bg-warning text-dark">管理员</span>
+          {% endif %}
+        </td>
+        <td>{{ p.real_name }}</td>
+        <td>
+          <code>{{ p.phone }}</code>
+          {% if not effective_ddm and p.phone %}
+            <span class="badge bg-danger ms-1">明文</span>
+          {% endif %}
+        </td>
+        <td><code>{{ p.id_card }}</code></td>
+        <td>{{ p.email }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if current_user.role == 'security_admin' %}
+<div class="card mt-3 border-warning">
+  <div class="card-body">
+    <h6>🔬 对比演示</h6>
+    <p class="small mb-2">切换 DDM 开关，在新窗口/无痕窗口用不同账号登录，对比同一数据的显示差异。</p>
+    <a href="{{ url_for('main.config_page') }}" class="btn btn-sm btn-outline-warning">
+      前往系统配置切换 DDM
+    </a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}首页 — 隐私保护演示平台{% endblock %}
+{% block content %}
+<h2>欢迎，{{ current_user.username }}
+  <span class="badge bg-secondary ms-2">{{ current_user.role }}</span>
+</h2>
+
+<div class="row mt-4">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">🛡️ 保护状态</h5>
+        <table class="table table-sm">
+          <tr>
+            <td>动态脱敏 (DDM)</td>
+            <td>
+              {% if naked_mode %}
+                <span class="badge bg-danger">裸奔模式</span>
+              {% elif ddm_enabled %}
+                <span class="badge bg-success">已开启</span>
+              {% else %}
+                <span class="badge bg-warning text-dark">已关闭</span>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <td>存储加密 (AES-256)</td>
+            <td><span class="badge bg-success">始终开启</span></td>
+          </tr>
+          <tr>
+            <td>主密钥 (CMK)</td>
+            <td><span class="badge bg-success">内存中（不落盘）</span></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">🔑 我的权限</h5>
+        <ul class="list-unstyled small">
+          {% if current_user.role == 'security_admin' %}
+          <li>✅ 查看所有用户明文数据</li>
+          <li>✅ 查看/解密所有文件</li>
+          <li>✅ 管理密钥（KMS）</li>
+          <li>✅ 查看审计日志</li>
+          <li>✅ 修改系统配置</li>
+          {% elif current_user.role == 'admin' %}
+          <li>✅ 查看所有用户（脱敏）</li>
+          <li>✅ 上传文件</li>
+          <li>❌ 查看用户明文</li>
+          <li>❌ 审计日志/KMS/配置</li>
+          {% else %}
+          <li>✅ 查看自己的信息（脱敏）</li>
+          <li>✅ 上传文件</li>
+          <li>❌ 查看其他用户数据</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  {% if current_user.role in ('admin', 'security_admin') %}
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">📊 系统统计</h5>
+        <ul class="list-unstyled">
+          <li>用户总数：<strong>{{ stats.user_count }}</strong></li>
+          <li>加密文件：<strong>{{ stats.file_count }}</strong></li>
+          {% if current_user.role == 'security_admin' %}
+          <li>审计记录：<strong>{{ stats.audit_count }}</strong></li>
+          <li>活跃密钥：<strong>{{ stats.key_count }}</strong></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% if current_user.role == 'security_admin' %}
+<div class="mt-4">
+  <a href="{{ url_for('main.demo_script') }}" class="btn btn-warning btn-lg">
+    📋 开始演示剧本
+  </a>
+</div>
+{% endif %}
+{% endblock %}

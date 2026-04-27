@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}文件对比 — {{ enc_file.filename }}{% endblock %}
+{% block content %}
+<h2>🔬 文件加密对比演示</h2>
+<p class="text-muted">文件：<strong>{{ enc_file.filename }}</strong>（{{ enc_file.file_size }} B 原始 → {{ raw_size }} B 密文）</p>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card border-danger">
+      <div class="card-header bg-danger text-white fw-bold">
+        💾 磁盘上存储的密文（AES-256 加密）
+        <small class="d-block fw-normal">路径：{{ enc_file.stored_path }}</small>
+      </div>
+      <div class="card-body p-0">
+        <pre class="cipher-text p-3 mb-0" style="max-height:500px; overflow-y:auto; background:#1e1e1e; color:#00ff41;">{% for line in hex_lines %}{{ line }}
+{% endfor %}</pre>
+      </div>
+      <div class="card-footer text-danger small">
+        ⚠️ 即使直接拿走磁盘文件，看到的就是这些乱码，无法还原内容
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card border-success">
+      <div class="card-header bg-success text-white fw-bold">
+        ✅ 解密后的正常内容（内存中解密，不落盘）
+        {% if not is_text %}
+        <small class="d-block fw-normal">（二进制文件，以 hex 显示）</small>
+        {% endif %}
+      </div>
+      <div class="card-body p-0">
+        <pre class="p-3 mb-0" style="max-height:500px; overflow-y:auto; background:#f8fff8;">{{ decrypted_text }}</pre>
+      </div>
+      <div class="card-footer text-success small">
+        ✅ 持有正确密钥才能看到这些内容——密钥存在内存中，云厂商无法获取
+      </div>
+    </div>
+  </div>
+</div>
+
+<a href="{{ url_for('main.files') }}" class="btn btn-secondary mt-3">← 返回文件列表</a>
+{% endblock %}
